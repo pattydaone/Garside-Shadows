@@ -1,0 +1,8 @@
+bin/
+*.o
+.exrc
+compile_commands.json
+.cache
+.swp
+.pch
+*/main
