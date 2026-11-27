@@ -6,8 +6,8 @@
 #include <string>
 #include <algorithm>
 #include <array>
-#include "OmegaPoint.h"
-#include "constants.h"
+#include "omegaPoint.hpp"
+#include "constants.hpp"
 
 
 class Omega {
@@ -271,19 +271,6 @@ public:
         double y { 0.5 * ( m.i - 2*m.j + m.k) };
 
         return CartesianPoint { x, y };
-    }
-
-    // TODO: fix this for edgepoints
-    template <typename I, typename J, typename K>
-    static OmegaPoint<int, int, int> closestMidpoint(const OmegaPoint<I, J, K>& m) {
-        OmegaPoint<int, int, int> final { (int)std::ceil(m.i), (int)std::ceil(m.j), (int)std::ceil(m.k) };
-        if (componentSum(m) < 0) {
-            if (typeid(m.i) == typeid(double)) { --final.i; }
-            if (typeid(m.j) == typeid(double)) { --final.j; }
-            if (typeid(m.k) == typeid(double)) { --final.k; }
-        }
-
-        return final;
     }
 
     template <typename I1, typename J1, typename K1, typename I2, typename J2, typename K2>

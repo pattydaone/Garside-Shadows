@@ -7,10 +7,10 @@
 #include <string>
 #include <string_view>
 #include <unordered_map>
-#include "omega.h"
-#include "constants.h"
-#include "groups.h"
-#include "pointInfo.h"
+#include "omega.hpp"
+#include "constants.hpp"
+#include "groups.hpp"
+#include "pointInfo.hpp"
 
 using OmegaInt = OmegaPoint<int, int, int>;
 using DecompArray = std::array<OmegaInt, 2>;
@@ -335,7 +335,7 @@ class ShadowGenerator {
 
         ++toReturn.i;
         ++toReturn.k;
-        toReturn.j -=2;
+        toReturn.j -= 2;
 
         return toReturn;
     }

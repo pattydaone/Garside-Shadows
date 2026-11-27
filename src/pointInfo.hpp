@@ -3,9 +3,9 @@
 
 #include <iostream>
 #include <array>
-#include "constants.h"
-#include "OmegaPoint.h"
-#include "omega.h"
+#include "constants.hpp"
+#include "omegaPoint.hpp"
+#include "omega.hpp"
 
 using OmegaInt = OmegaPoint<int, int, int>;
 struct DecompInfo {

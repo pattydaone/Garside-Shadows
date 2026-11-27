@@ -6,9 +6,9 @@
 #include <string_view>
 #include <unordered_map>
 #include <array>
-#include "omega.h"
-#include "constants.h"
-#include "pointInfo.h"
+#include "omega.hpp"
+#include "constants.hpp"
+#include "pointInfo.hpp"
 
 using OmegaInt = OmegaPoint<int, int, int>;
 using DecompArray = std::array<OmegaInt, 2>;
