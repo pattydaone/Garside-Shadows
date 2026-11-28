@@ -7,3 +7,4 @@ compile_commands.json
 .pch
 */main
 .venv/*
+scripts/__pycache__/*
