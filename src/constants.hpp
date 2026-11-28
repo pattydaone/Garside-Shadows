@@ -3,8 +3,15 @@
 
 #include "omegaPoint.hpp"
 
-constexpr OmegaPoint<int, int, int> nullPoint { 0, 0, 0 };
-constexpr OmegaPoint<int, int, int> translation { 0, -1, 0 };
+constexpr OmegaPoint nullPoint { 0, 0, 0 };
+constexpr OmegaPoint translation { 0, -1, 0 };
+
+enum class area {
+    err = 0,
+    A,
+    B,
+    C
+};
 
 enum class rgn {
     null = 0,

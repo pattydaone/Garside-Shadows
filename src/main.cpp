@@ -10,8 +10,7 @@
 #include "tests.cpp"
 #endif
 
-using OmegaInt = OmegaPoint<int, int, int>;
-using DecompArray = std::array<OmegaInt, 2>;
+using DecompArray = std::array<OmegaPoint, 2>;
 
 void inputByWords(const std::vector<std::string>& input) {
     ShadowGenerator gen;
@@ -43,7 +42,7 @@ void inputByWords(const std::vector<std::string>& input) {
     file.close();
 }
 
-void inputByPoints(const std::vector<OmegaInt>& input) {
+void inputByPoints(const std::vector<OmegaPoint>& input) {
     ShadowGenerator gen;
 
     gen.addPoints(input);
@@ -74,7 +73,7 @@ void inputByPoints(const std::vector<OmegaInt>& input) {
 }
 
 int main() {
-    std::vector<OmegaInt> points {{
+    std::vector<OmegaPoint> points {{
         { -1, 3, -1 }, { 2, -3, 2 }, { -1, -1, 3 },
 		{ 2, -1, -2 }, { -2, 3, -2 }
     }};
