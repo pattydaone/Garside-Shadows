@@ -142,8 +142,8 @@ as the first type which it comes across. For example, if the vector borders type
 vector borders type B and C, it will be classified as type B. 
 
 To get to how this messes things up: if we have two type A vectors, it may not satisfy any of the conditions laid out in table 3 in the paper linked above. Thus, at the end of the function (which can 
-be found by the name `sameTypeA` in the file `omega.hpp`), we simply return A should all of the if statements fail. For the same reason, we return 'B' in `sameTypeB` function. We do not, however, return 'C' 
-in `sameTypeC`. This is because I have no reason beyond speculation and conjecture for this being true, but if it is true, and this only happens with vectors that *border* between types, 
+be found by the name `sameTypeA` in the file `omega.cpp`), we simply return A should all of the if statements fail. For the same reason, we return B in `sameTypeB` function. We do not, however, return C 
+in `sameTypeC`. This is because I have no reason beyond speculation for this being true, but if it is true, and this only happens with vectors that *border* between types, 
 then this case should never happen for C. Consider the second bordering example above: we had a vector which bordered types B and C. Because the returned type prioritises the first type found, this case 
 will always return B. Thus, it is quite easy to see how, should a vector border types, C will never happen, and this bordering issue will never occur within the `sameTypeC` function. Therefore, at the 
 end of this function, I return an *error* value. As already stated, I am unsure exactly how true my conjecture is, so if this ever happens I 
@@ -165,7 +165,8 @@ This edit was made as a result of me finding some output vectors which summed to
 I suspect sums are exactly 2 and -2 if the two input vectors are all integer vectors. I do not know this to be the case, what I do know, however, is that for all my testing, this change gives the 
 expected sums.
 
-There is another important issue to note. The paper also defines the "absolute rounding up" operation and offers two ways to evaluate it, claiming they are equivalent. They are not.
+There is another important issue to note. The paper also defines the "absolute rounding up" operation and offers two ways to evaluate it, claiming they are equivalent. Assuming I am not making 
+a grave and embarrassing mistake, this appears not to be true.
 
 Consider x = 1. By the first definition, $\text{absRoundingUp}(x) = sgn(x)\*\lfloor \|x\| \rfloor + sgn(x - sgn(x)\*\lfloor \|x\| \rfloor) = 1 + 0 = 1$
 
@@ -185,11 +186,11 @@ Essentially, I am referring to taking a vector to a point, and then decomposing 
 
 I hope this gives good intuition!
  
-Ok so as said the algorithm is bad, and not something I really think I can write out now... I had something of a writeup while I was making it and I've included it in the repo as `Algorithm.tex`,
+As I said, the algorithm is bad, and not something I really think I can write out now... I had something of a writeup while I was making it and I've included it in the repo as `Algorithm.tex`,
 you can compile it yourself and read if you so please.
 
-If I had to give a guess, I'd say that the algorithm works by moving to an edge and backing back until the origin. This is because, if I recall correctly, as you move down *edges*, one of your 
-components remains constant, so it's easy to see where you're going and when to stop. There are some edgecases (haha), which I'm pretty sure have to do with the triangles directly next to the 
+If I recall correctly, the algorithm works by moving to an edge and backing up until we meet the origin. This is because, if I recall correctly, as you move down *edges*, one of your 
+components remains constant, so it's easy to see where you're going and when to stop. There are some edgecases, which I'm pretty sure have to do with the triangles directly next to the 
 origin and one's where the vector is its own decomposition.
 
 I'm sorry that I cannot offer anything better. This is not my proudest work, even if it's technically functional.
@@ -328,6 +329,12 @@ In words, we negate every component, swap the i and k components, add 1 to the f
 Why is this one different? It's because that this symmetry is actually reflecting with respect to the planes which separate the regions in the coordinate system; this hyperplane is shifted by one 
 from the plane we are actually reflecting across, so we then have to shift the reflection point by 2 elements to get it to the right reflection.
 
+### Picture Generation
+
+As already mentioned, I did not write the picture code, but I adapted it to incorporate with my code. My code generates the shadow and then writes everything to a file. I write the points 
+to the file as opposed to words. This is because words are not unique: there is more than one way to represent a point with reduced words. Points, however, are unique. Additionally, 
+translating words to points is very easy. So what we do is read all of the points into a python list, then translate the produced words to points and compare. If they are the same (that is, 
+if a point in the graph appears in the shadow) we color that triangle. Otherwise we do not. We also have another list for input words to determing from what points this shadow is generated.
 
 ### Final words
 

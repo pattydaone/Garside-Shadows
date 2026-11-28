@@ -1,9 +1,10 @@
-#include <iostream>
-#include <cassert>
 #include "constants.hpp"
 #include "omega.hpp"
 #include "groups.hpp"
 #include "shadowGenerators.hpp"
+
+#include <iostream>
+#include <cassert>
 
 using DecompArray = std::array<OmegaPoint, 2>;
 
@@ -248,7 +249,7 @@ void A2TildeProblemPoints() {
 void firstReflectionTests() {
     std::cout << "Running reflection tests." << std::endl;
     ShadowGenerator generator;
-    for (int i = 0; i < comprehensiveTestingPointsArray.size(); ++i) {
+    for (size_t i = 0; i < comprehensiveTestingPointsArray.size(); ++i) {
         std::cout << "Testing point " << comprehensiveTestingPointsArray[i] << std::endl;
         OmegaPoint pointA { generator.reflectA(comprehensiveTestingPointsArray[i]) };
         assert( compare(pointA, comprehensiveTestingPointsArrayReflectedA[i]) );
@@ -268,10 +269,10 @@ void shadowGenerationTests(const std::vector<OmegaPoint>& points) {
     generator.addPoints(points);
     generator.generateShadow();
 
-    int expected_size = 98;
+    size_t expected_size = 98;
     assert( generator.shadowAsPoints.size() == expected_size );
 
-    for (int i = 0; i < generator.shadowAsPoints.size(); ++i) {
+    for (size_t i = 0; i < generator.shadowAsPoints.size(); ++i) {
         std::cout << "Comparing point " << generator.shadowAsPoints[i].point << std::endl;
         assert( compare(generator.shadowAsPoints[i].point, expectedShadow[i]) );
     }

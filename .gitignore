@@ -3,8 +3,8 @@ bin/
 .exrc
 compile_commands.json
 .cache
-.swp
-.pch
+*.swp
+*.pch
 */main
 .venv/*
 scripts/__pycache__/*

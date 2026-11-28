@@ -5,10 +5,6 @@
 #include "omegaPoint.hpp"
 #include "shadowGenerators.hpp"
 
-#ifdef TEST
-#include "tests.cpp"
-#endif
-
 using DecompArray = std::array<OmegaPoint, 2>;
 
 void inputByWords(const std::vector<std::string>& input) {
