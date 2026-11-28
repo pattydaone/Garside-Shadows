@@ -37,9 +37,7 @@ At the bottom of the `main.cpp` file, there is a function of the form:
 
 ```{cpp}
 int main() {
-    ShadowGenerator gen;
-
-    std::vector<OmegaInt> points {{
+    std::vector<OmegaPoint> points {{
         // ...
     }};
 
@@ -47,11 +45,9 @@ int main() {
         // ...
     };
 
-    gen.addPoints(inputWords);
-    gen.generateShadow();
+    // inputByPoints(points);
+    // inputByWords(inputWords);
 
-    // ...
-    
     return 0;
 }
 ```
@@ -64,86 +60,59 @@ std::vector<std::string> inputWords {
 };
 ```
 
+Make sure the corresponding `inputByWords` function call is also uncommented (Probably good to comment out the other function call as well).
+
 Words do not have to be in reduced form; however, must be generated with the following generator orientation:
 
 ![Generator orientation](Pictures/generator_orientation.png)
 
-If you choose to add points as defined in the barycentric coordinate system, you may do so within the `points` variable; but you must likewise edit the `gen.addPoints` line. For example:
+If you choose to add points as defined in the barycentric coordinate system, you may do so within the `points` variable. Make sure to uncomment its corresponding function call.
 
 ```{cpp}
 int main() {
-    ShadowGenerator gen;
-
     std::vector<OmegaInt> points {{
         { -1, -2, 2 }, { 2, -3, 2 }
     }};
 
-    // ...
+    std::vector<std::string> inputWords {
+        // ...
+    };
 
-    gen.addPoints(points); // Note the change here
-    gen.generateShadow();
-
-    // ...
+    inputByPoints(points);
+    // inputByWords(inputWords);
 
     return 0;
 }
 ```
 
-### Compile
+### Compilation and running overview
 
-Compiling the program depends on your choice of operating system. 
+#### Requirements
 
-#### MacOs
+- Working c++ compiler; clang and gnu should both work; the makefiles use g++. I don't know about msvc.
+- Python 3
+- Make
 
-The typical compiler used on MacOs is `clang++`, which is included in the Xcode CLI tools. 
+#### General flow
 
-To check if the tools are installed, first open terminal.
+If you don't have g++, just replace all instances of "g++" in `src/makefile` to your compiler instead.
 
-Next, run `xcode-select -p`. If this command returns a valid file path, they are installed. If it returns an error, you must install it. 
+In the base directory, run 
 
-To install, run `xcode-select --install`. 
+```
+make venv
+make
+make run
+```
+The first command sets up your python virtual environment, and installs plotly and numpy. The second command compiles the generator. 
+The third runs the generator, then runs the picture generating python script.
 
-`clang++` should be installed now. To check, simple run `clang++` in your terminal; you should receive the following output: `clang++: error: no input files`.
+**As a note:** The picture generation code was NOT written by me. It was written by another collaborator, Menna E. It is not subject to the same license as 
+the rest of this repo.
 
-In terminal, navigate to the directory which you installed the code files to. There are two ways to do this:
+#### Tests
 
-##### From terminal
-
-Note the path which you have installed the files to and the run the `cd` command to move into it (cd stands for "change directory"). For example, if your files are installed to `~/Downloads/Garside-Shadows/`, you may open the terminal and run `cd ~/Downloads/Garside-Shadows/` to move into the folder.
-
-##### From finder
-
-Alternatively you can navigate to the folder in finder, locate the path bar at the bottom of the application, right click on the folder, and then click on "open in terminal".
-
-Now that you have the folder opened in terminal, run the following command:
-
-`clang++ -Wall main.cpp -o main.o`
-
-This will compile the code into an object called `main.o`, which will be placed in the same directory.
-
-#### Windows
-
-To be honest, I am unfamiliar with this sort of stuff on windows. I will fill this in at a later time.
-
-#### Linux
-
-If you're on linux I imagine you have a good idea of what to do, so I'll give a brief overview and let you fill in the blanks.
-
-Almost all linux distributions come with `gcc` preinstalled so there's nothing to do with respect to that.
-
-To compile, simply `cd` to the code directory and run something such as:
-
-`gcc -Wall main.cpp -o main.o`
-
-This should compile the code into a `main.o` object.
-
-### Running
-
-To run the object file, remain in the code directory and run the following command:
-
-`./main.o`
-
-This will run the command and print the output to the relevant files: `points.txt` and `words.txt`.
+If you want to run tests, run `make test`.
 
 ## How it is implemented
 
@@ -167,18 +136,18 @@ https://pmc.ncbi.nlm.nih.gov/articles/PMC8004019/#sec2-entropy-23-00373
 
 Two notable changes have been made.
 
-First, one of the procedures that must be figured out when adding vectors is the output vector's type (A, B, or C). When determining the resultant type of vectors which share the same type, there is 
-a little nuance that must be applied. I conjecture this is how we determine types of the input vectors: vectors which border on types (vectors with more than 1 integer component), they are classified 
-as the first type which it comes across. For example, if the vector borders type A and B, it will be classified as type A, even though classifying it as type B is still correct. Another example, if the 
-vector borders type B and C, it will be classified as a type B vector. 
+First, one of the things that must be figured out when adding vectors is the output vector's type (A, B, or C). When determining the resultant type of vectors which share the same type, there is 
+a little nuance that must be applied. I conjecture this is how we determine types of the input vectors: vectors which border on types (i.e. more than 1 integer component) are classified 
+as the first type which it comes across. For example, if the vector borders type A and B, it will be classified as type A, even though classifying it as type B is still correct. If the 
+vector borders type B and C, it will be classified as type B. 
 
 To get to how this messes things up: if we have two type A vectors, it may not satisfy any of the conditions laid out in table 3 in the paper linked above. Thus, at the end of the function (which can 
-be found by the name `sameTypeA` in the file `omega.h`), we simply return A should all of the if statements fail. For the same reason, we return 'B' in `sameTypeB` function. We do not, however, return 'C' 
+be found by the name `sameTypeA` in the file `omega.hpp`), we simply return A should all of the if statements fail. For the same reason, we return 'B' in `sameTypeB` function. We do not, however, return 'C' 
 in `sameTypeC`. This is because I have no reason beyond speculation and conjecture for this being true, but if it is true, and this only happens with vectors that *border* between types, 
 then this case should never happen for C. Consider the second bordering example above: we had a vector which bordered types B and C. Because the returned type prioritises the first type found, this case 
 will always return B. Thus, it is quite easy to see how, should a vector border types, C will never happen, and this bordering issue will never occur within the `sameTypeC` function. Therefore, at the 
-end of this function, I return 'a'; this is an *error* return value. If it is returned, an error is thrown. As already stated, I am unsure exactly how true my conjecture is, so if this ever happens I 
-would like to know so I can investigate *why*. With that said: a return value of 'a' from `sameTypeC` has never been observed by me in all my testing.
+end of this function, I return an *error* value. As already stated, I am unsure exactly how true my conjecture is, so if this ever happens I 
+would like to know so I can investigate *why*. With that said: I have never observed `sameTypeC` to return that error value.
 
 The second change is within the final step of the algorithm. Under section 3.2 of the above linked paper, within the table at step 3, there is the following:
 
@@ -216,7 +185,14 @@ Essentially, I am referring to taking a vector to a point, and then decomposing 
 
 I hope this gives good intuition!
  
-I am actually not going to type this out right now. TODO: type this out.
+Ok so as said the algorithm is bad, and not something I really think I can write out now... I had something of a writeup while I was making it and I've included it in the repo as `Algorithm.tex`,
+you can compile it yourself and read if you so please.
+
+If I had to give a guess, I'd say that the algorithm works by moving to an edge and backing back until the origin. This is because, if I recall correctly, as you move down *edges*, one of your 
+components remains constant, so it's easy to see where you're going and when to stop. There are some edgecases (haha), which I'm pretty sure have to do with the triangles directly next to the 
+origin and one's where the vector is its own decomposition.
+
+I'm sorry that I cannot offer anything better. This is not my proudest work, even if it's technically functional.
 
 ### Connect the group to the coordinate system
 
@@ -241,7 +217,7 @@ Given a point, we want to output a corresponding reduced word. The general algor
 
 The navigation part is a little tricky. How do we know which way to go? The way I implemented this was by hardcoding every possible path one could take, and choosing paths based on the 
 region the point lies in. Since there are not too many, this was not too difficult. The paths are encoded with a string of length two, and represent the types the points must travel through. 
-It can be found and investigated further in the `groups.h` file.
+It can be found and investigated further in the `groups.hpp` file.
 
 #### From words to points
 
@@ -257,7 +233,7 @@ if letter == 'u': navigate through the type that u is embedded in; reflect after
 
 Once the for loop is finished, you simply output the point which you navigated with.
 
-> **Note:** If you'll notice, there is nothing within this which dictates the word must be reduced. Thus, it is not difficult to see how one could leverage this functionality as a word reducer.
+**Note:** If you'll notice, there is nothing within this which dictates the word must be reduced. Thus, it is not difficult to see how one could leverage this functionality as a word reducer. 
 
 ### Shadow Generation
 
@@ -325,7 +301,7 @@ A similar though process is to be applied to every other region, and checks must
 
 The edge problem has a similar solution but it is backed up with much less reasoning. The idea is that the estimated join which falls on an edge will always be oriented the same way with respect to 
 the actual join depending on the region. I have no real justification for how the translations were chosen other than looking at examples and assuming them to be universal; each translation can 
-be found in the code, within `shadowGenerators.h` file, under the method `checkSides`.
+be found in the code, within `shadowGenerators.hpp` file, under the method `checkSides`.
 
 #### Reflections
 

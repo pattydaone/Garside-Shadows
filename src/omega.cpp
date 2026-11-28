@@ -317,7 +317,6 @@ OmegaPoint Omega::vectorAddition(const OmegaPoint& x, const OmegaPoint& y) {
             std::cerr << "Invalid area (somewhere) when adding vectors " << x << " and " << y << std::endl;
             exit(1);
     }
-
 }
 
 OmegaPoint Omega::vectorSubtraction(const OmegaPoint& x, const OmegaPoint& y) {

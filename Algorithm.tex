@@ -1,0 +1,219 @@
+% Relevant VimTex commands
+% \ll to begin compilation
+% \lk to stop compilation
+% Live compilation will take place (recompiling at each save)
+
+\documentclass[12pt,letterpaper, answers
+	]{exam}
+\usepackage[latin1]{inputenc}
+\usepackage[latin1]{inputenc}
+\usepackage[pdftex]{graphicx, color}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{mathrsfs}
+\usepackage{tikz}
+\usepackage{geometry}
+\usepackage{biblatex}
+\addbibresource{bibliography.bib}
+\usepackage{arydshln}
+
+%Definition environment
+\newtheorem{theorem}{Theorem}[section]
+\theoremstyle{definition} \newtheorem{definition}{Definition}
+\theoremstyle{lemma} \newtheorem{lemma}{Lemma}[section]
+\newtheorem{corollary}{Corollary}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+
+%Some macros
+\renewcommand{\a}{\alpha}
+\renewcommand{\b}{\beta}
+\newcommand{\e}{\varepsilon}
+\renewcommand{\d}{\delta}
+\renewcommand{\l}{\lambda}
+\newcommand{\g}{\gamma}
+\newcommand{\D}{\Delta}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\I}{\mathbb{I}}
+\renewcommand{\O}{\Omega}
+\newcommand{\sO}{\mathscr{O}}
+\newcommand{\sC}{\mathscr{C}}
+\newcommand{\divides}{\, \vert \,}
+\DeclareMathOperator{\diam}{diam}
+\renewcommand{\qedsymbol}{$\mathbf{Q.E.D.}$}
+
+\def\Legendre(#1,#2){%
+\begin{pmatrix}
+	#1\cr
+	\hdashline[1pt/1pt]
+	#2\cr
+\end{pmatrix}
+}
+
+\unframedsolutions
+
+
+\pagestyle{head}
+\header{Summer Research in Mathematics}{\today}{-\thepage-}
+
+
+\begin{document}
+
+\begin{center}
+\textbf{Integer Vector Decomposition Algorithm in Barycentric Coordinates} \\
+Patrick
+\end{center}
+
+This document is supplementary to work I am doing within coxeter groups. The coordinate system, known as the barycentric coordinate system, we are working with is intended to 
+represent the coxeter complex of a specific group known as $\widetilde{A}_2$; it may be possible that this coordinate system and relevant algorithms extend to other groups with 
+three generators. The purpose of the work is to develop an algorithm to generate garside shadows within this group efficiently using an alternative algorithm to what is currently 
+being used (brute force). This includes vectors in the barycentric coordinate system and their decompositions. The algorithms detailed are not general and are very specific to 
+our particular application. Particularly, each vector is assumed to start at point $(0, -1, 0)$, as this is the identity element in $\widetilde{A}_2$ and is the starting place 
+for shadows. \newline
+
+This presents an immediate problem, however. Vectors in this space are not expressed as in cartesian coordinates; the components do not represent a shift in one axis followed by a 
+shift in the other, but rather points. Therefore, vectors in this space are unique. The shapes of the decomposed vectors must be preserved, however. Thus, all decompositions will 
+be off of the target vector by $(0, -1, 0)$. This is implied for \textit{all} decompositions and must be taken into account when using the "component" vectors.
+
+\begin{section}{Preliminaries}
+
+\begin{subsection}{Definitions}
+    First, we must understand precisely what it is we mean by the "decomposition" of vectors; after all, it is acknowledged that components in this system do not hold the same meaning 
+    as components in the cartesian system.
+
+\begin{definition}
+    The set of vectors $\{a, b\}$ is said to be the decomposition of some vector $v$ if: \newline
+    1. $a + b = v$ \newline
+    2. The path from the identity to $a$ consists of passing through the same two regions.
+    3. The path from the identity to $b$ consists of passing through the same two regions.
+\end{definition}
+
+\begin{example}
+    Let $v = (2, -3, 3)$, $a = (1, -2, 2)$, and $b = (2, -2, 1)$. \textbf{TODO: INSERT RELEVANT PICTURE} First, note that $a + b = v$. Next, note that to get from 
+    the identity to $a$, we must alternate between moving through regions $B$ and $C$. \textbf{TODO: INSERT RELEVANT PICTURE} Likewise, note that to get from the identity to $b$, 
+    we must alternate between moving through regions $B$ and $A$ \textbf{TODO: INSERT RELEVANT PICTURE}. Thus, vectors $a$ and $b$ decompose vector $v$.
+\end{example}
+
+\end{subsection}
+
+The following two results can be easily verified visually (I'm not proving this).
+\begin{lemma}
+    For every edge, at least one coordinate component remains constant, and the orientation of the edge can be classified by which coordinate is constant. \newline
+    1. If the first component is constant, then the edge is left side for negative triangles and right side for positive triangles. \newline
+    2. If the second component is constnat, then the edge is top for negative triangles and bottom for positive triangles. \newline 
+    3. If the third component is constant, then the edge is right side for negative triangles and left side for positive triangles.\newline 
+\end{lemma}
+
+\textbf{TODO: INSERT RELEVANT PICTURE}
+
+\begin{corollary}
+    The sign of the component, as well as its absolute value, determines the placement of the edge relative to the identity element. \newline
+    1. If the first component is positive, then the edge lies to the right of the identity element; else, the edge lies to the left.\newline
+    2. If the second component is negative, then the edge lies above the identity element; else, the edge lies below.\newline
+    3. If the third component is positive, then the edge lies to the left of the identity element; else, the edge lies to the right.\newline
+\end{corollary}
+
+\textbf{TODO: INSERT RELEVANT PICTURE}
+
+\end{section}
+
+\begin{section}{The algorithm}
+The algorithm will be detailed for the case where the resultant vector lies within a negative triangle, and then the case where it lies within a positive triangle.
+Let $v$ be the vector which we are decomposing.
+
+\begin{subsection}{The negative case}
+Note that our vector is not on an edge. Thus, we will translate it to one by subtracting (0, -1, 0) from it. Let $e = v - (0, -1, 0)$. By corollary,
+we can determine whether we are above or below, and to the left or right of the identity element. There are four cases: \newline
+1. Above and to the right: We subtract 1 from the first component; add 1 to the second component.\newline
+2. Above and to the left: We subtract 1 from the third component; add 1 to the second component.\newline
+3. Below and to the right: We add 1 to the third component; subtract 1 from the second component.\newline
+4. Below and to the left: We add 1 to the first component; subtract 1 from the second component.\newline
+The above is repeated until any of the components equals zero, in which case we stop, and make note at the point which we stop at, $a = (a_i, a_j, a_k)$.
+Then, we find $b = e - a$. And thus, $a$ and $b$ are our decomposed vectors from the origin.
+\end{subsection}
+
+\begin{subsection}{The positive case}
+The positive case is nearly the same as the negative. The issue is that our vector from zero does not lay on an edge, so we must force it to by subtracting $(0, -1, 0)$ once more; $e = v - (0, -1, 0) - (0, -1, 0)$. 
+Then, we employ the same algorithm as the negative case on $e$, and we will find $a$ and $b$. Then, because we translated down twice, we will translate vector $b$ back up one. Let $b_{new} = b + (0, -1, 0)$. And now, 
+$a$ and $b_{new}$ will be our decomposed vectors.
+\end{subsection}
+
+\begin{example}
+
+\end{example}
+
+\begin{example}
+
+\end{example}
+
+\begin{subsection}{Exceptions}
+    There are a few notable exceptions, and all have to do with the case when $v$ lays within a positive triangle. Thus, for the remainder of this section, we will assume $v$ to lay within a positive triangle. \newline
+
+\begin{subsubsection}{The decomposition of $v$ is itself.}
+    When our algorithm is applied to such vectors, we receive a decomposition set which looks something like \[ \{e, (0, -1, 0)\} \] This is not ideal, but worse, this allows decomposition sets of 
+    points below the identity to extend beyond the decomposing point. Therefore, if this is ever the case, we simply return the following set \[ \{e + (0, -1, 0), (0, 0, 0) \} \]
+\end{subsubsection}
+
+\begin{subsubsection}{}
+
+\end{subsubsection}
+
+\end{subsection}
+
+\end{section}
+
+\begin{section}{Determining Generator Placement After A Reflection}
+    This section deals with more group theoretical stuff. When taking an element, in our case point, from the coxeter complex, it is important to be able to figure out which word 
+    it represents. To do this, we start at the origin and choose which generator each hyperplace corresponds to. Then, we reflect across a hyperplane. In doing so, we add the 
+    generator which corresponds to the hyperplane we reflected over to the end of our word, then we take the other two generators and reflect them over that same hyperplane, 
+    which will then point us to the new hyperplanes which they correspond to. (TODO: INSERT RELEVANT PICTURE)
+    \newline
+    We must model this behavior in our code; specifically, how we will track which generator corresponds to which hyperplane after a reflection. The following lemma 
+    gives a method.
+
+    \begin{lemma}
+        Suppose s, t, and u correspond to the hyperplanes embedded within regions A, B, and C respectively. If we reflect over one embedded within one region, the corresponding 
+        generator remains in the same region after the reflection; and the other two generators swap regions.
+    \end{lemma}
+
+    \begin{example}
+        Suppose s, t, and u correspond to the hyperplanes embedded within regions A, B, and C respectively. Suppose we reflected over s. Then, after the reflection, 
+        s, t, and u correspond to the hyperplanes embedded within A, C, and B respectively. Now suppose we reflect over t. Then, after the reflection, 
+        s, t, and u correspond to the hyperplanes embedded within B, C, and A respectively.
+    \end{example}
+    
+\end{section}
+
+\end{document}
+
+\begin{section}{Criteria for existence of Join}
+
+\end{section}
+
+\begin{section}{Criteria for triviality of Join}
+    We must now run through all the criteria for determining when a join is and is not trivial. This will be broken up by region.
+
+\begin{subsection}{Regions $(-, -, +)$, $(+, -, -)$, $(-, +, +)$, and $(+, +, -)$}
+    The following criteria is (probably) applicable to both regions. Therefore, everything that follows is without loss of generality. \newline
+
+    Let $v_1$ and $v_2$ be disctinct points within $(-, -, +)$. Let $c_1 = <x_1, y_1>$ and $c_2 = <x_2, y_2>$ be their respective cartesian coordinate counterparts. Further, let 
+    $\{a_1, b_1\}$ and $\{a_2, b_2\}$ be the decomposition sets of $v_1$ and $v_2$ respectively.
+    First, suppose one coordinate is the same. \newline
+
+    1. If $x_1 = x_2$ and, without loss of generality, $|y_1| < |y_2|$, then the join is non-trivial and it is approximately $a_1 + b_2$. \newline
+
+    2. If $y_1 = y_2$, then the join is trivial. \newline
+
+    Without loss of generality, suppose $|x_1| < |x_2|$. \newline 
+
+    1. If $|y_1| < |y_2|$, the join is trivial. \newline
+
+    2. If $|y_1| > |y_2|$, the join is non-trivial and is approximately $b_1 + a_2$. \newline 
+\end{subsection}
+
+\end{section}

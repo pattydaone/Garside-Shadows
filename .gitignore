@@ -6,3 +6,4 @@ compile_commands.json
 .swp
 .pch
 */main
+.venv/*

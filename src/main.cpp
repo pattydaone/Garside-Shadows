@@ -3,7 +3,6 @@
 #include <vector>
 #include <string>
 #include "omegaPoint.hpp"
-#include "groups.hpp"
 #include "shadowGenerators.hpp"
 
 #ifdef TEST
@@ -21,20 +20,20 @@ void inputByWords(const std::vector<std::string>& input) {
     const std::vector<PointInfo>& shadowpoints { gen.getShadowAsPoints() };
 
     std::ofstream file;
-    file.open("points.txt");
+    file.open("./points.txt");
 
     for (auto i : shadowpoints) {
         file << i.point << '\n';
     }
     file.close();
 
-    file.open("inputPoints.txt");
+    file.open("./inputPoints.txt");
     for (std::size_t i = 4; i < 4 + input.size(); ++i) {
         file << shadowpoints[i].point << '\n';
     }
     file.close();
     
-    file.open("words.txt");
+    file.open("./words.txt");
     const std::vector<std::string>& words {gen.getShadowAsWords()};
     for (auto i = (words.begin()); i < words.end(); ++i) {
         file << *i << '\n';
@@ -51,20 +50,20 @@ void inputByPoints(const std::vector<OmegaPoint>& input) {
     const std::vector<PointInfo>& shadowpoints { gen.getShadowAsPoints() };
 
     std::ofstream file;
-    file.open("points.txt");
+    file.open("./points.txt");
 
     for (auto i : shadowpoints) {
         file << i.point << '\n';
     }
     file.close();
 
-    file.open("inputPoints.txt");
+    file.open("./inputPoints.txt");
     for (std::size_t i = 4; i < 4 + input.size(); ++i) {
         file << shadowpoints[i].point << '\n';
     }
     file.close();
     
-    file.open("words.txt");
+    file.open("./words.txt");
     const std::vector<std::string>& words {gen.getShadowAsWords()};
     for (auto i = (words.begin()); i < words.end(); ++i) {
         file << *i << '\n';
@@ -72,7 +71,7 @@ void inputByPoints(const std::vector<OmegaPoint>& input) {
     file.close();
 }
 
-int main() {
+int main(void) {
     std::vector<OmegaPoint> points {{
         { -1, 3, -1 }, { 2, -3, 2 }, { -1, -1, 3 },
 		{ 2, -1, -2 }, { -2, 3, -2 }
@@ -82,8 +81,8 @@ int main() {
         "stustsut"
     };
 
-    inputByPoints(points);
-    // inputByWords(inputWords);
+    // inputByPoints(points);
+    inputByWords(inputWords);
 
     return 0;
 }

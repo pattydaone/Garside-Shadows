@@ -9,7 +9,9 @@ OmegaPoint& OmegaPoint::operator=(const OmegaPoint& point) {
 }
 
 std::ostream& operator<<(std::ostream& out, const OmegaPoint& point) {
-    out << "(" << std::to_string(point.i) << ", " << std::to_string(point.j) << ", " << std::to_string(point.k) << ")";
+    out << "(" << std::to_string(static_cast<int64_t>(point.i)) << ", " 
+               << std::to_string(static_cast<int64_t>(point.j)) << ", "
+               << std::to_string(static_cast<int64_t>(point.k)) << ")";
     return out;
 }
 
