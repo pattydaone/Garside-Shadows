@@ -1,7 +1,7 @@
 {
     inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
-    outputs = { nixpkgs, ... }:
+    outputs = { nixpkgs, self, ... }:
     let
         version = "1.0.0";
 
@@ -18,6 +18,10 @@
             default = pkgs.mkShell {
                 buildInputs = [ pythonEnv ];
             };
+        });
+
+        checks = forSupportedSystems ({ system, ... }: {
+            default = self.packages.${system}.default;
         });
 
         packages = forSupportedSystems ({ pkgs, pythonEnv, ... }: {
